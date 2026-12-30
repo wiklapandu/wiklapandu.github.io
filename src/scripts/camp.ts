@@ -467,7 +467,7 @@ const ring = (from: number, to: number, front: number) => (): [number, number] =
 };
 
 /** Lets a tap or a scroll in, so a slow phone is never stuck for the whole build. */
-const pause = () => new Promise<void>((done) => setTimeout(done));
+export const pause = () => new Promise<void>((done) => setTimeout(done));
 
 const firstSeed = dice.seed;
 
@@ -480,14 +480,23 @@ export async function buildCamp(forest: Forest): Promise<Group> {
   const camp = new Group();
   for (const [id, { tent, turn }] of Object.entries(stations)) {
     tents[id as TentId](group(camp, [tent.x, 0, tent.z], turn));
+    await pause();
   }
   props(camp);
+  await pause();
   place.add(...bake(camp));
+  await pause();
 
   const { snow, spots } = forest;
   const leaves = pixels(32, 32, (x, y) => ['#ffffff', ...spots][leafSpots[y * 32 + x]!]!);
-  for (const tone of forest.trees) scatter(place, tree(tone, leaves, snow), 20, ring(15.8, 28, 3), 0.85, 1.25);
-  for (const tone of forest.bushes) scatter(place, bush(tone, leaves, snow), 16, ring(CAMP_RADIUS + 1.5, 24, 99), 0.7, 1.3);
+  for (const tone of forest.trees) {
+    scatter(place, tree(tone, leaves, snow), 20, ring(15.8, 28, 3), 0.85, 1.25);
+    await pause();
+  }
+  for (const tone of forest.bushes) {
+    scatter(place, bush(tone, leaves, snow), 16, ring(CAMP_RADIUS + 1.5, 24, 99), 0.7, 1.3);
+    await pause();
+  }
   scatter(place, grass(forest.blades), 170, ring(11.5, 24, 99), 0.7, 1.2);
   await pause();
   return place;
