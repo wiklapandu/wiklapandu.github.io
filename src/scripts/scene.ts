@@ -26,7 +26,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPixelatedPass } from 'three/addons/postprocessing/RenderPixelatedPass.js';
 import type { Forest } from '../data/seasons.ts';
-import { buildCamp } from './camp.ts';
+import { buildCamp, pause } from './camp.ts';
 import { crowd, hero as makeHero } from './folk.ts';
 import { CAMP_RADIUS, START, obstacles, stations, type Point } from './layout.ts';
 import { route, step } from './walk.ts';
@@ -91,6 +91,7 @@ export async function startCamp({ canvas, forest, signs, onStation, onFirstMove 
   };
   let showing = show(forest);
   await showing;
+  await pause();
   const cast = new Group();
   scene.add(cast);
   const people = crowd(cast);
@@ -328,6 +329,13 @@ export async function startCamp({ canvas, forest, signs, onStation, onFirstMove 
       sign.style.transform = `translate(${Math.round(((spot.x + 1) / 2) * width)}px, ${Math.round(((1 - spot.y) / 2) * height)}px) translate(-50%, -50%)`;
     }
   };
+
+  // Compile off the main thread, into the kind of target the pixel pass draws to, or the first frame compiles again.
+  aim();
+  renderer.setRenderTarget(composer.readBuffer);
+  const compiled = renderer.compileAsync(scene, camera);
+  renderer.setRenderTarget(null);
+  await compiled;
 
   let last = 0;
   renderer.setAnimationLoop((ms) => {

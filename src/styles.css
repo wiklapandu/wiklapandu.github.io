@@ -493,7 +493,8 @@ dialog img {
 }
 
 /* No JavaScript or WebGL: a plain, centred link page. */
-body:not(.in-camp) .in-camp-only {
+body:not(.in-camp) .in-camp-only,
+html:not(.camp-hint) .camp-hint-only {
   display: none;
 }
 

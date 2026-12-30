@@ -33,6 +33,8 @@ const description = 'Wikla Pandu, Software Engineer. Walk around the camp to fin
     <!-- Before the first paint, so the page never flashes in another season. -->
     <script is:inline define:vars={{ beyondByMonth }}>
       document.documentElement.style.setProperty('--grass', beyondByMonth[new Date().getMonth()]);
+      // The camp is on its way: show how to walk now, so the panel does not grow later.
+      document.documentElement.classList.add('camp-hint');
     </script>
   </head>
   <body>
@@ -75,8 +77,8 @@ const description = 'Wikla Pandu, Software Engineer. Walk around the camp to fin
         <div class="panel talk" id="talk" aria-live="polite">
           <div data-talk="hello">
             <h2>Hey, this is Wikla Pandu</h2>
-            <p>Pick a link below<span class="in-camp-only">, or find it in the camp</span>.</p>
-            <p class="how in-camp-only">
+            <p>Pick a link below<span class="camp-hint-only">, or find it in the camp</span>.</p>
+            <p class="how camp-hint-only">
               Walk to a tent: <span class="keys">arrow keys, WASD or click</span><span class="taps">tap where to go</span>. Drag to look around.
             </p>
           </div>
@@ -140,7 +142,14 @@ const description = 'Wikla Pandu, Software Engineer. Walk around the camp to fin
         talk.hidden = id === null;
       };
 
+      const showCamp = (on: boolean) => {
+        document.body.classList.toggle('in-camp', on);
+        document.documentElement.classList.toggle('camp-hint', on);
+      };
+
       async function enterCamp() {
+        // The page first, then the camp. Older Safari has no requestIdleCallback.
+        await new Promise<unknown>((done) => ('requestIdleCallback' in window ? requestIdleCallback(done, { timeout: 2000 }) : setTimeout(done)));
         const { startCamp } = await import('../scripts/scene.ts');
         const signs = new Map([...document.querySelectorAll<HTMLElement>('[data-sign]')].map((el) => [el.dataset['sign']!, el]));
         const camp = await startCamp({ canvas, forest, signs, onStation: say, onFirstMove: () => say(null) });
@@ -166,13 +175,16 @@ const description = 'Wikla Pandu, Software Engineer. Walk around the camp to fin
         list.addEventListener('click', (e) => {
           if (e.detail > 0 && (e.target as Element).closest('label')) setTimeout(() => list.hidePopover());
         });
-        document.body.classList.add('in-camp');
-        canvas.addEventListener('webglcontextlost', () => document.body.classList.remove('in-camp'));
-        canvas.addEventListener('webglcontextrestored', () => document.body.classList.add('in-camp'));
+        showCamp(true);
+        canvas.addEventListener('webglcontextlost', () => showCamp(false));
+        canvas.addEventListener('webglcontextrestored', () => showCamp(true));
       }
 
       // Without WebGL the page stays a plain list of links.
-      enterCamp().catch((error) => console.warn('3D camp not started:', error));
+      enterCamp().catch((error) => {
+        showCamp(false);
+        console.warn('3D camp not started:', error);
+      });
     </script>
   </body>
 </html>
