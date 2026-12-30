@@ -1,0 +1,157 @@
+---
+import '@fontsource/pixelify-sans/latin-400.css';
+import '@fontsource/pixelify-sans/latin-600.css';
+import '../styles.css';
+import { Image, getImage } from 'astro:assets';
+import PixelIcon from '../components/PixelIcon.astro';
+import face from '../assets/portrait.jpg';
+import profile from '../assets/profile.jpg';
+import { links } from '../data/links.ts';
+import { forests, seasonOf } from '../data/seasons.ts';
+
+const portrait = await getImage({ src: face, format: 'webp' });
+const beyondByMonth = Array.from({ length: 12 }, (_, month) => forests[seasonOf(new Date(2027, month, 1))].beyond);
+const title = 'Wikla | Link';
+const description = 'Wikla Pandu, Software Engineer. Walk around the camp to find my portfolio, code, articles and photos.';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#1c2616" />
+    <link rel="canonical" href={Astro.site} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={Astro.site} />
+    <!-- Before the first paint, so the page never flashes in another season. -->
+    <script is:inline define:vars={{ beyondByMonth }}>
+      document.documentElement.style.setProperty('--grass', beyondByMonth[new Date().getMonth()]);
+    </script>
+  </head>
+  <body>
+    <canvas id="scene" tabindex="0" role="img" aria-label="A pixel art camp with one tent per link. Use the arrow keys to walk. All links are also listed on this page."></canvas>
+    <div class="signs" aria-hidden="true">
+      {links.map((link) => <span class="sign" data-sign={link.id}>{link.label}</span>)}
+    </div>
+
+    <main>
+      <div class="top">
+      <header class="panel name">
+        <button type="button" class="portrait" id="photo-open" disabled aria-label="Enlarge the photo of Wikla" style={`background-image:url(${portrait.src})`}></button>
+        <div>
+          <h1>Wikla Arlentera PS</h1>
+          <p>Software Engineer</p>
+        </div>
+      </header>
+
+      <label class="panel season in-camp-only">
+        Season
+        <select id="season" autocomplete="off">
+          <option value="auto">Auto</option>
+          <option value="spring">Spring</option>
+          <option value="summer">Summer</option>
+          <option value="autumn">Autumn</option>
+          <option value="winter">Winter</option>
+        </select>
+      </label>
+      </div>
+
+      <div class="bottom">
+        <div class="panel talk" id="talk" aria-live="polite">
+          <div data-talk="hello">
+            <h2>Hey, this is Wikla Pandu</h2>
+            <p>Pick a link below<span class="in-camp-only">, or find it in the camp</span>.</p>
+            <p class="how in-camp-only">
+              Walk to a tent: <span class="keys">arrow keys, WASD or click</span><span class="taps">tap where to go</span>. Drag to look around.
+            </p>
+          </div>
+          {
+            links.map((link) => (
+              <div data-talk={link.id} hidden>
+                <h2>{link.label}</h2>
+                <p>{link.text}</p>
+                <a class="go" href={link.url} target="_blank" rel="noopener">Open {link.label}</a>
+              </div>
+            ))
+          }
+        </div>
+
+        <nav class="panel" aria-label="Links">
+          <ul>
+            {
+              links.map((link) => (
+                <li>
+                  <a href={link.url} target="_blank" rel="noopener" data-link={link.id}>
+                    <PixelIcon name={link.id} />
+                    <span>{link.label}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+    </main>
+
+    <dialog class="panel" id="photo" aria-label="Photo of Wikla">
+      <Image src={profile} alt="Wikla in a black cap, glasses and a green T-shirt, in front of a wall of green leaves" widths={[400, 768]} quality={60} sizes="min(80vw, 30rem)" loading="lazy" />
+      <form method="dialog"><button class="go">Close</button></form>
+    </dialog>
+
+    <script>
+      import { forests, seasonOf, type SeasonName } from '../data/seasons.ts';
+
+      const forest = forests[seasonOf(new Date())];
+
+      const canvas = document.querySelector<HTMLCanvasElement>('#scene')!;
+      const talk = document.querySelector<HTMLElement>('#talk')!;
+      const photo = document.querySelector<HTMLDialogElement>('#photo')!;
+
+      const photoButton = document.querySelector<HTMLButtonElement>('#photo-open')!;
+      photoButton.addEventListener('click', () => photo.showModal());
+      photoButton.disabled = false; // does nothing without this script
+      photo.addEventListener('click', (e) => {
+        if (e.target === photo) photo.close();
+      });
+
+      const say = (id: string | null) => {
+        // The focused link is about to go: hand the focus to the camp instead of losing it.
+        if (talk.contains(document.activeElement)) canvas.focus();
+        for (const part of talk.querySelectorAll<HTMLElement>('[data-talk]')) part.hidden = part.dataset['talk'] !== id;
+        talk.hidden = id === null;
+      };
+
+      async function enterCamp() {
+        const { startCamp } = await import('../scripts/scene.ts');
+        const signs = new Map([...document.querySelectorAll<HTMLElement>('[data-sign]')].map((el) => [el.dataset['sign']!, el]));
+        const camp = await startCamp({ canvas, forest, signs, onStation: say, onFirstMove: () => say(null) });
+        for (const link of document.querySelectorAll<HTMLElement>('[data-link]')) {
+          const on = () => camp.highlight(link.dataset['link']!);
+          const off = () => camp.highlight(null);
+          link.addEventListener('pointerenter', on);
+          link.addEventListener('pointerleave', off);
+          link.addEventListener('focus', on);
+          link.addEventListener('blur', off);
+        }
+        const season = document.querySelector<HTMLSelectElement>('#season')!;
+        season.addEventListener('change', () => {
+          const name = season.value === 'auto' ? seasonOf(new Date()) : (season.value as SeasonName);
+          document.documentElement.style.setProperty('--grass', forests[name].beyond);
+          void camp.setForest(forests[name]);
+        });
+        document.body.classList.add('in-camp');
+        canvas.addEventListener('webglcontextlost', () => document.body.classList.remove('in-camp'));
+        canvas.addEventListener('webglcontextrestored', () => document.body.classList.add('in-camp'));
+      }
+
+      // Without WebGL the page stays a plain list of links.
+      enterCamp().catch((error) => console.warn('3D camp not started:', error));
+    </script>
+  </body>
+</html>
