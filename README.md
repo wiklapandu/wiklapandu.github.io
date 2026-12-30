@@ -1,111 +1,46 @@
-# Link shourtcut template
-## Definisi
-Ini adalah web untuk membuat link, silahkan mencobanya.
+# wiklapandu.github.io
 
-# Documentation
+Halaman link pribadi dalam bentuk kemah RPG pixel 3D yang interaktif. Dibuat dengan [Astro](https://astro.build) dan [Three.js](https://threejs.org).
 
-## Change Profile
-Untuk merubah profile tambahkan foto anda di folder img.
+Lihat: <https://wiklapandu.github.io/>
 
-<img src="./documentation/img/docs-photo-1.0.0.png" 
-style="width: 30%; margin-top: 20px;">
+## Menjalankan
 
-Configurasi pada file index.html dan cari kode seperti dibawah ini.
+Butuh Node.js 22.23.4 atau lebih baru.
 
-```html
-<script>
-        // * img position
-        const position = './img/profile.jpg';
-
-        // ! Don't change this line
-        $(document).ready(() => {
-            $('#profile img').attr('src', position);
-        });
-</script>
-```
-ubah pada bagian ini.
-```javascript
-const position = './img/profile.jpg'
-```
-menjadi posisi path file anda, contoh.
-```javascript
-const position = './img/namaFileAnda.jpg'
+```sh
+npm install
+npm run dev      # server lokal
+npm run check    # cek tipe
+npm test         # tes jalur jalan karakter
+npm run build    # hasil di folder dist
 ```
 
-## Add Links
-Buka file index.html kemudian cari code.
-```javascript
-// list links
-        const links = [
-            {
-                url: 'https://github.com/wiklapandu', // * tujuan url
-                icon: 'fab fa-github', // * icon yang dipakai di fontawasome
-                text: 'Github', // * yang ditulis untuk link
-            },
-            {
-                url: 'https://www.linkedin.com/in/wiklapandu',
-                icon: 'fab fa-linkedin',
-                text: 'LinkedIn',
-            },
-            {
-                url: 'https://wiklapandu.medium.com/',
-                icon: 'fab fa-medium',
-                text: 'Medium',
-            },
-            {
-                url: 'https://www.instagram.com/_wiklapandu/',
-                icon: 'fab fa-instagram',
-                text: 'Instagram',
-            },
-        ];
-```
-hapus code menjadi :
-```javascript
-const links = [
-            {
-                url: 'https://github.com/wiklapandu', // * tujuan url
-                icon: 'fab fa-github', // * icon yang dipakai di fontawasome
-                text: 'Github', // * yang ditulis untuk link
-            },
-        ];
-```
-### Keterangan
- - Url isikan dengan url yang ingin dituju (sosial media).
- - Icon isikan dengan class icon pada [fontawesome](https://fontawesome.com/v5.15/icons?d=gallery&p=2&m=free).
- - Text berisi tulisan string yang ingin dilihatkan pada user (facebook,website,ig, dll).
-anda hanya boleh merubah dalam array saja sesuaikan format object nya.
-```javascript
-{
-    url: 'https://alamatYangDituju',
-    icon: 'class icon pada fontawesome',
-    text: 'string yang ingin ditulis',
-}
-```
-## Follow me at
-<a href="https://github.com/wiklapandu" target="_blank">
-    <img src="https://img.shields.io/badge/wiklapandu-gray?logo=github&style=plastic">
-</a>
-<a href="https://www.instagram.com/_wiklapandu" target="_blank">
-    <img src="https://img.shields.io/badge/wiklapandu-Follow-blue?logo=instagram&logoColor=white&style=plastic">
-</a>
-<a href="https://www.instagram.com/wwiklapandu" target="_blank">
-    <img src="https://img.shields.io/badge/wwikla-Follow-blue?logo=instagram&logoColor=white&style=plastic">
-</a>
-<br>
+## Mengubah isi
 
-## See also
-<a href="https://wiklapandu.github.io/" target="_blank">
-    <img src="https://img.shields.io/badge/Show web-live-red?logo=github&style=plastic">
-</a>
-<a href="https://github.com/wiklapandu/hotelonline2021" target="_blank">
-    <img src="https://img.shields.io/badge/Hotel Online-show-blue?logo=github&style=plastic">
-</a>
-<a href="https://wiklapandu.medium.com/" target="_blank">
-    <img src="https://img.shields.io/badge/wikla-Medium-green?style=plastic&logo=github">
-</a>
-<a href="https://wiklapandu.github.io/portofolio/" target="_blank">
-    <img src="https://img.shields.io/badge/portofolio-Cek-green?style=plastic&logo=github">
-</a>
+| Yang diubah | File |
+| --- | --- |
+| Link (url, nama, teks) | `src/data/links.ts` |
+| Ikon pixel 12 x 12 | `src/data/icons.ts` |
+| Foto profil (besar) | `src/assets/profile.jpg` |
+| Foto wajah di panel nama | `src/assets/portrait.jpg` |
+| Nama dan teks halaman | `src/pages/index.astro` |
+| Warna dan panel | `src/styles.css` |
+| Warna hutan per musim | `src/data/seasons.ts` |
+| Posisi tenda | `src/scripts/layout.ts` |
+| Bentuk tenda dan benda | `src/scripts/camp.ts` |
+| Karakter | `src/scripts/folk.ts` |
 
-## Rules
-Copyright Wikla 2021, repo and everything in this repo is made by wikla 2021. [The MIT LICENSE](https://github.com/wiklapandu/link/blob/main/LICENSE)
+`id` sebuah link harus sama dengan nama tenda di `layout.ts`. Link tanpa tenda tetap muncul di bar bawah, tetapi `npm test` akan gagal sampai posisi tenda dan ikonnya dibuat, dan `npm run check` sampai bentuk tendanya dibuat.
+
+Warna hutan mengikuti tanggal di perangkat pengunjung: semi (Maret-Mei), panas (Juni-Agustus), gugur (September-November), dingin (Desember-Februari). Pengunjung bisa memilih musim lain di menu kanan atas.
+
+Hapus data lokasi (GPS) dari foto sebelum disimpan di repo ini, karena repo ini publik.
+
+## Deploy
+
+Setiap push ke `main` dibangun dan dipublikasikan oleh GitHub Actions (`.github/workflows/deploy.yml`). Di GitHub, **Settings → Pages → Source** harus **GitHub Actions**.
+
+## Lisensi
+
+[MIT](LICENSE)

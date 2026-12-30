@@ -1,0 +1,11 @@
+---
+import { icons } from '../data/icons.ts';
+
+interface Props {
+  name: string;
+}
+const rows = icons[Astro.props.name] ?? [];
+const d = rows.flatMap((row, y) => [...row.matchAll(/#+/g)].map((m) => `M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`)).join('');
+---
+
+<svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d={d} /></svg>
