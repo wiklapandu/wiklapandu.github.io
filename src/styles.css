@@ -147,83 +147,104 @@ main .panel {
 }
 
 .season {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
   margin-left: auto;
-  padding-left: 0.875rem;
 }
 
-.season select {
-  min-height: 44px;
+#season-open {
+  display: flex;
+  align-items: center;
   border: 0;
-  padding: 0 0.5rem;
-  background: var(--moss);
-  color: var(--cream);
+  padding: 0;
+  background: none;
+  color: inherit;
   font: inherit;
   cursor: pointer;
 }
 
-/* The opened list in pixel style. Browsers without base-select show their own list. */
-@supports (appearance: base-select) {
-  .season select,
-  .season select::picker(select) {
-    appearance: base-select;
-  }
+.season-word {
+  padding-inline: 0.875rem 0.625rem;
+}
 
-  .season select {
-    align-items: center;
-    min-width: 7.5rem;
-    border-radius: 0;
-  }
+.season-now {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 7.5rem;
+  min-height: 44px;
+  padding-inline: 0.625rem;
+  background: var(--moss);
+}
 
-  .season select::picker-icon {
-    content: '';
-    align-self: center;
-    width: 12px;
-    height: 6px;
-    background: currentColor;
-    clip-path: polygon(0 0, 100% 0, 100% 2px, 10px 2px, 10px 4px, 8px 4px, 8px 6px, 4px 6px, 4px 4px, 2px 4px, 2px 2px, 0 2px);
-  }
+/* Pixel arrow */
+.season-now::after {
+  content: '';
+  width: 12px;
+  height: 6px;
+  margin-left: auto;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 100% 2px, 10px 2px, 10px 4px, 8px 4px, 8px 6px, 4px 6px, 4px 4px, 2px 4px, 2px 2px, 0 2px);
+}
 
-  .season select:open::picker-icon {
-    rotate: 180deg;
-  }
+.season:has(:popover-open) .season-now::after {
+  rotate: 180deg;
+}
 
-  .season select::picker(select) {
-    margin: 10px 4px 4px;
-    border: 0;
-    border-radius: 0;
-    padding: 0.25rem;
-    background: var(--night);
-    color: var(--cream);
-    box-shadow:
-      0 -4px var(--night),
-      0 4px var(--night),
-      -4px 0 var(--night),
-      4px 0 var(--night),
-      inset 0 0 0 2px var(--moss);
-  }
+.season svg {
+  display: none;
+  width: 24px;
+  height: 24px;
+}
 
-  .season option {
-    min-height: 44px;
-    border-radius: 0;
-    padding: 0 0.75rem;
-  }
+#season-list {
+  position: fixed;
+  inset: calc(max(1rem, env(safe-area-inset-top)) + 56px) 1rem auto auto;
+  min-width: 7.5rem;
+  max-height: calc(100vh - 5.5rem);
+  margin: 0;
+  border: 0;
+  padding: 0.25rem;
+  color: var(--cream);
+  overflow: auto;
+}
 
-  .season option::checkmark {
-    content: '';
-    width: 8px;
-    height: 8px;
-    background: var(--gold);
-  }
+#season-list label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 44px;
+  padding-inline: 0.75rem;
+  cursor: pointer;
+}
 
-  .season option:hover,
-  .season option:focus-visible {
-    outline: 0;
-    background: var(--cream);
-    color: var(--night);
-  }
+/* Gold square at the current choice */
+#season-list label::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+}
+
+#season-list label:has(:checked)::before {
+  background: var(--gold);
+}
+
+#season-list label:hover,
+#season-list label:has(:focus-visible) {
+  background: var(--cream);
+  color: var(--night);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.who {
+  display: none;
 }
 
 .name {
@@ -373,6 +394,75 @@ dialog img {
 
   .sign {
     font-size: 0.875rem;
+  }
+
+  /* Season menu: icons only, the words stay for screen readers. */
+  .season svg {
+    display: block;
+  }
+
+  .season-word,
+  .season-now span,
+  #season-list label span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .season-now,
+  #season-list {
+    min-width: 0;
+  }
+
+  #season-list {
+    right: 0.75rem;
+  }
+
+  #season-list label {
+    justify-content: center;
+    min-width: 60px;
+  }
+
+  #season-list label::before {
+    display: none;
+  }
+
+  #season-list label:has(:checked) {
+    background: var(--gold);
+    color: var(--night);
+  }
+
+  /* The photo dialog carries the name and role. */
+  .who {
+    display: block;
+    margin-top: 0.75rem;
+  }
+
+  dialog img {
+    width: min(80vw, calc((100vh - 13.5rem) * 0.75));
+    margin-inline: auto;
+  }
+
+  dialog .go {
+    width: 100%;
+  }
+}
+
+/* Without JavaScript the photo cannot open, so the name stays in the panel. */
+@media (max-width: 640px) and (scripting: enabled) {
+  .name {
+    padding: 0.5rem;
+  }
+
+  .name div {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
