@@ -11,6 +11,7 @@ import { forests, seasonOf } from '../data/seasons.ts';
 
 const portrait = await getImage({ src: face, format: 'webp' });
 const beyondByMonth = Array.from({ length: 12 }, (_, month) => forests[seasonOf(new Date(2027, month, 1))].beyond);
+const seasonChoices = [['auto', 'Auto'], ['spring', 'Spring'], ['summer', 'Summer'], ['autumn', 'Autumn'], ['winter', 'Winter']] as const;
 const title = 'Wikla | Link';
 const description = 'Wikla Pandu, Software Engineer. Walk around the camp to find my portfolio, code, articles and photos.';
 ---
@@ -50,16 +51,24 @@ const description = 'Wikla Pandu, Software Engineer. Walk around the camp to fin
         </div>
       </header>
 
-      <label class="panel season in-camp-only">
-        Season
-        <select id="season" autocomplete="off">
-          <option value="auto">Auto</option>
-          <option value="spring">Spring</option>
-          <option value="summer">Summer</option>
-          <option value="autumn">Autumn</option>
-          <option value="winter">Winter</option>
-        </select>
-      </label>
+      <div class="panel season in-camp-only">
+        <button type="button" id="season-open" popovertarget="season-list">
+          <span class="season-word">Season</span>
+          <span class="season-now" id="season-now"><PixelIcon name="auto" /><span>Auto</span></span>
+        </button>
+        <fieldset class="panel" id="season-list" popover>
+          <legend class="sr-only">Season</legend>
+          {
+            seasonChoices.map(([value, label]) => (
+              <label>
+                <input class="sr-only" type="radio" name="season" value={value} checked={value === 'auto'} autocomplete="off" />
+                <PixelIcon name={value} />
+                <span>{label}</span>
+              </label>
+            ))
+          }
+        </fieldset>
+      </div>
       </div>
 
       <div class="bottom">
@@ -101,6 +110,10 @@ const description = 'Wikla Pandu, Software Engineer. Walk around the camp to fin
 
     <dialog class="panel" id="photo" aria-label="Photo of Wikla">
       <Image src={profile} alt="Wikla in a black cap, glasses and a green T-shirt, in front of a wall of green leaves" widths={[400, 768]} quality={60} sizes="min(80vw, 30rem)" loading="lazy" />
+      <div class="who">
+        <h2>Wikla Arlentera PS</h2>
+        <p>Software Engineer</p>
+      </div>
       <form method="dialog"><button class="go">Close</button></form>
     </dialog>
 
@@ -139,11 +152,19 @@ const description = 'Wikla Pandu, Software Engineer. Walk around the camp to fin
           link.addEventListener('focus', on);
           link.addEventListener('blur', off);
         }
-        const season = document.querySelector<HTMLSelectElement>('#season')!;
-        season.addEventListener('change', () => {
-          const name = season.value === 'auto' ? seasonOf(new Date()) : (season.value as SeasonName);
+        const list = document.querySelector<HTMLElement>('#season-list')!;
+        list.addEventListener('change', (e) => {
+          const { value, labels } = e.target as HTMLInputElement;
+          const now = document.querySelector('#season-now')!;
+          now.replaceChildren(...[...labels![0]!.children].slice(1).map((part) => part.cloneNode(true)));
+          const name = value === 'auto' ? seasonOf(new Date()) : (value as SeasonName);
           document.documentElement.style.setProperty('--grass', forests[name].beyond);
           void camp.setForest(forests[name]);
+        });
+        // A tap closes the list. Arrow keys keep it open, so every season can be tried.
+        // Wait for the tap to finish, or the focus is lost instead of going back to the button.
+        list.addEventListener('click', (e) => {
+          if (e.detail > 0 && (e.target as Element).closest('label')) setTimeout(() => list.hidePopover());
         });
         document.body.classList.add('in-camp');
         canvas.addEventListener('webglcontextlost', () => document.body.classList.remove('in-camp'));
